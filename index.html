@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141316">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="LMEKB Detailing (Екатеринбург): интерактивный 3D-расчёт оклейки полиуретановой плёнкой, бронирования лобового стекла, полировки и запись в бокс на ул. Машинистов, 2Ж.">
+  <title>LMEKB Detailing · 3D-расчёт оклейки и детейлинга</title>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') {
+        document.documentElement.classList.add('is-embed');
+      }
+      if (params.get('admin') === '1') {
+        document.documentElement.classList.add('has-admin');
+      }
+    })();
+  </script>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preload" href="./models/sedan_porsche_911.glb" as="fetch" crossorigin>
+  <link rel="preload" href="./vendor/draco/draco_decoder.wasm" as="fetch" crossorigin>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Верхняя шапка студии LMEKB (скрывается автоматически при ?embed=1) -->
+  <header class="topbar" id="studioTopbar">
+    <div class="topbar-inner">
+      <a class="brand-block" href="https://lmekb.ru" target="_blank" rel="noopener" aria-label="Сайт студии LMEKB Detailing">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 56 38" fill="none">
+            <path d="M8 17 L14 8.5 C15.4 6.5 17.6 5.5 20.2 5.5 H35.8 C38.4 5.5 40.6 6.5 42 8.5 L48 17" stroke="#F5F7FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 15 H8.5 M47.5 15 H51.5" stroke="#FBC02D" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M5 20.5 C7.8 17.5 12.6 16.5 18 16.5 H38 C43.4 16.5 48.2 17.5 51 20.5" stroke="#F5F7FA" stroke-opacity="0.78" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M12.5 21.5 V33 H22.5 V29.2 H17 V21.5 H12.5Z" fill="#FBC02D"/>
+            <path d="M25 33 V21.5 H29.5 L34 28 L38.5 21.5 H43 V33 H38.8 V27.1 L34.8 32.5 H33.2 L29.2 27.1 V33 H25Z" fill="#FBC02D"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <span class="brand-name" id="uiStudioName">LMEKB Detailing</span>
+            <span class="brand-sub-tag">Loud Movements</span>
+          </div>
+          <span class="brand-meta" id="uiStudioMeta"><span id="uiStudioAddrShort">ул. Машинистов, 2Ж</span><span class="brand-hours-inline" id="uiStudioHoursShort"> · Ежедневно 10:00–22:00</span></span>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <a class="contact-pill" id="uiStudioMapLink" href="https://yandex.ru/maps/-/CPsDIUPk" target="_blank" rel="noopener" aria-label="Открыть адрес на Яндекс Картах">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 17.2s5.2-4.7 5.2-9.1a5.2 5.2 0 1 0-10.4 0c0 4.4 5.2 9.1 5.2 9.1Z" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="10" cy="8.1" r="1.9" fill="currentColor"/>
+          </svg>
+          <span class="contact-pill-label contact-pill-address">ул. Машинистов, 2Ж</span>
+        </a>
+
+        <a class="contact-pill" id="uiStudioPhoneLink" href="tel:+79222232337" aria-label="Позвонить в студию LMEKB">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.2 3.5h3.1l1.3 3.4-1.8 1.4a10.6 10.6 0 0 0 4.9 4.9l1.4-1.8 3.4 1.3v3.1c0 .8-.7 1.4-1.5 1.4C8.4 17.2 2.8 11.6 2.8 5c0-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="contact-pill-label" id="uiStudioPhoneText">+7 (922) 223-23-37</span>
+        </a>
+
+        <a class="contact-pill contact-pill-tg" id="uiStudioTgLink" href="https://t.me/lm_ekb" target="_blank" rel="noopener" aria-label="Написать в Telegram @lm_ekb">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.9 3.8 2.8 9.3c-.7.3-.7 1.2.1 1.4l3.5 1.1 1.4 4.3c.2.6 1 .7 1.4.2l2-2.1 3.7 2.7c.6.4 1.4.1 1.5-.6l2-11.5c.2-.7-.5-1.3-1.5-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <span class="contact-pill-tg-text">@lm_ekb</span>
+        </a>
+
+        <!-- Опциональный вход в CRM (скрыт в клиентской сборке, включается только по ?admin=1) -->
+        <button type="button" class="cabinet-trigger" id="btnOpenCabinet" hidden aria-label="Открыть кабинет настроек">
+          <span>Настройки</span>
+          <span class="cabinet-badge" id="uiBookingsCount">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основная рабочая область конфигуратора -->
+  <main class="workspace" id="clientWorkspace">
+    <!-- Левая / верхняя колонка: 3D-бокс с автомобилем -->
+    <section class="stage-column" aria-label="Интерактивная 3D-модель автомобиля">
+      <div class="stage-card">
+        <!-- Верхняя панель поверх 3D: выбор класса авто и цвета кузова -->
+        <div class="stage-overlay-top">
+          <div class="class-segmented" id="carClassSwitcher" role="radiogroup" aria-label="Класс автомобиля">
+            <!-- Седан / Кроссовер / Внедорожник +15% -->
+          </div>
+
+          <div class="paint-dots" id="paintColorSwitcher" aria-label="Цвет кузова">
+            <!-- Точки выбора цвета ЛКП -->
+          </div>
+        </div>
+
+        <!-- Всплывающий индикатор наведённой/выбранной детали -->
+        <div class="stage-zone-toast" id="stageZoneToast" aria-live="polite">
+          Нажимайте на детали 3D-авто для расчёта
+        </div>
+
+        <!-- Контейнер WebGL сцены -->
+        <div class="webgl-viewport" id="carCanvasContainer"></div>
+
+        <!-- Нижняя панель поверх 3D: быстрые ракурсы камеры -->
+        <div class="stage-overlay-bottom">
+          <div class="camera-bar" role="toolbar" aria-label="Ракурсы камеры">
+            <button type="button" class="cam-btn is-active" data-cam="hero">3/4</button>
+            <button type="button" class="cam-btn" data-cam="front">Спереди</button>
+            <button type="button" class="cam-btn" data-cam="side">Сбоку</button>
+            <button type="button" class="cam-btn" data-cam="rear">Сзади</button>
+            <button type="button" class="cam-btn" data-cam="interior">Салон</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Правая / нижняя колонка: зоны, услуги, бонус, смета, запись в Telegram -->
+    <section class="controls-column">
+      <!-- 1. Выбор зон кузова + быстрые пресеты (Зоны риска / Весь кузов / Очистить) -->
+      <div class="panel-block zones-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Зоны оклейки кузова</h2>
+            <p class="panel-sub" id="zonesCounterText">Выбрано 5 деталей (зоны риска)</p>
+          </div>
+          <div class="preset-row" id="presetButtons">
+            <!-- Зоны риска / Весь кузов / Очистить -->
+          </div>
+        </div>
+
+        <div class="zones-chips-grid" id="zoneChipsContainer" role="group" aria-label="Детали кузова">
+          <!-- Чипы деталей кузова синхронизированы с 3D-моделью -->
+        </div>
+
+        <div class="custom-zone-drawer" id="customZoneDrawer" hidden>
+          <div class="custom-zone-drawer-head">
+            <span class="custom-zone-drawer-title">Добавить отдельную деталь</span>
+            <button type="button" class="custom-zone-close" id="btnCloseZoneDrawer" aria-label="Скрыть панель добавления детали">×</button>
+          </div>
+          <div class="extra-zone-pills" id="extraZoneSuggestions">
+            <!-- Быстрые доп-детали из config.js -->
+          </div>
+          <form class="custom-zone-form" id="customZoneForm">
+            <input
+              type="text"
+              id="inputCustomZoneName"
+              placeholder="Своя деталь, например: спойлер"
+              maxlength="48"
+              autocomplete="off"
+            >
+            <button type="submit" class="btn-add-custom-zone">Добавить</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. Услуги студии LMEKB (с переключателем Глянец / Мат и точными ценами) -->
+      <div class="panel-block services-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Услуги студии</h2>
+            <p class="panel-sub" id="servicesClassHint">Цены для седана и кроссовера одинаковые</p>
+          </div>
+        </div>
+
+        <!-- Флагманская карточка полиуретана с переключателем Глянец / Мат -->
+        <div id="ppfHeroContainer"></div>
+
+        <!-- Видимые популярные услуги (Бронь лобового 27 000 ₽, Полировка + керамика 35 000 ₽, Химчистка 15 000 ₽) -->
+        <div class="services-stack" id="servicesContainer"></div>
+
+        <!-- Свёрнутые доп. услуги студии -->
+        <button type="button" class="rare-services-toggle" id="btnToggleRareServices" aria-expanded="false">
+          <span class="rare-toggle-left">
+            <span id="rareServicesToggleLabel">Ещё услуги (5)</span>
+            <span class="rare-selected-badge" id="rareServicesSelectedBadge" hidden></span>
+          </span>
+          <svg class="rare-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5.5 7.75 10 12.25l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="services-stack services-stack-rare" id="rareServicesContainer" hidden></div>
+      </div>
+
+      <!-- 3. Интерактив: отполируй капот пальцем за фирменный подарок LMEKB -->
+      <div class="polish-cta-card" id="polishPromoCard">
+        <div class="polish-cta-content">
+          <div class="polish-cta-badge-row">
+            <span class="polish-tag" id="polishCardBadge">Интерактив · Подарок студии</span>
+            <span class="polish-code-pill" id="polishActiveCode" hidden>Зоны под ручками + экран в подарок</span>
+          </div>
+          <h3 class="polish-cta-title" id="polishCardTitle">Отполируйте капот пальцем и заберите бонус</h3>
+          <p class="polish-cta-desc" id="polishCardDesc">
+            Сотрите матовый налёт полировальным кругом до зеркала: бесплатно оклеим зоны под ручками и защитим экран мультимедиа в салоне.
+          </p>
+        </div>
+        <button type="button" class="btn-polish-open" id="btnOpenPolishModal">
+          <span id="btnOpenPolishText">Отполировать капот</span>
+        </button>
+      </div>
+
+      <!-- 4. Подробная смета расчёта -->
+      <div class="panel-block estimate-panel" id="estimateSection">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Смета работ</h2>
+            <p class="panel-sub" id="estimateMetaLine">Седан / купе · Глянцевый полиуретан</p>
+          </div>
+          <span class="duration-pill" id="estimateDurationBadge">1–2 дня</span>
+        </div>
+
+        <div class="estimate-lines" id="estimateLinesContainer">
+          <!-- Позиции выбранных деталей и услуг -->
+        </div>
+
+        <div class="estimate-summary">
+          <div class="estimate-row is-bonus" id="estimateBonusRow" hidden>
+            <span id="estimateBonusLabel">Бонус студии: зоны под ручками + экран салона</span>
+            <span id="estimateBonusValue">В подарок (0 ₽)</span>
+          </div>
+          <div class="estimate-total-row">
+            <div>
+              <span class="total-caption">Итоговая стоимость</span>
+              <span class="total-time-note" id="estimateTimeDetail">Срок работы в боксе: 1–2 дня</span>
+            </div>
+            <div class="total-price-box">
+              <strong class="total-final-price" id="estimateTotalValue">75 000 ₽</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Карточка сформированной заявки с переходом в Telegram @lm_ekb -->
+      <div class="panel-block my-booking-panel" id="myBookingCard" hidden>
+        <div class="panel-head">
+          <div>
+            <div class="booking-id-row">
+              <span class="booking-live-dot" aria-hidden="true"></span>
+              <h2 class="panel-title">Расчёт <span id="myBookingIdText">#LM-1043</span> сформирован</h2>
+            </div>
+            <p class="panel-sub" id="myBookingCarSummary">Geely Monjaro · Кроссовер · 75 000 ₽</p>
+          </div>
+          <span class="status-current-pill" id="myBookingStatusBadge">Готов к отправке</span>
+        </div>
+
+        <p class="status-hint-box" id="myBookingHintText">
+          Нажмите кнопку ниже, чтобы отправить готовую смету мастеру LMEKB в Telegram @lm_ekb и согласовать удобное время заезда.
+        </p>
+
+        <div class="booking-tg-actions">
+          <a class="btn-tg-direct" id="btnMyBookingTgLink" href="https://t.me/lm_ekb" target="_blank" rel="noopener">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.9 3.8 2.8 9.3c-.7.3-.7 1.2.1 1.4l3.5 1.1 1.4 4.3c.2.6 1 .7 1.4.2l2-2.1 3.7 2.7c.6.4 1.4.1 1.5-.6l2-11.5c.2-.7-.5-1.3-1.5-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <span>Открыть диалог @lm_ekb со сметой</span>
+          </a>
+          <button type="button" class="btn-copy-estimate" id="btnCopyEstimateText">Скопировать текст сметы</button>
+        </div>
+      </div>
+
+      <!-- 6. Форма записи с отправкой сметы в Telegram @lm_ekb -->
+      <div class="panel-block booking-panel" id="bookingSection">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Запись в бокс на Машинистов, 2Ж</h2>
+            <p class="panel-sub">Собранная смета автоматически подставится в сообщение мастеру @lm_ekb</p>
+          </div>
+        </div>
+
+        <form id="bookingForm" class="booking-form" novalidate>
+          <div class="form-grid-two">
+            <label class="field">
+              <span class="field-label">Телефон для связи *</span>
+              <input
+                type="tel"
+                id="inputClientPhone"
+                name="phone"
+                placeholder="+7 (___) ___-__-__"
+                autocomplete="tel"
+                inputmode="tel"
+                required
+              >
+            </label>
+
+            <label class="field">
+              <span class="field-label">Марка и модель авто *</span>
+              <input
+                type="text"
+                id="inputCarModel"
+                name="carModel"
+                placeholder="Например, Geely Monjaro или BMW X5"
+                maxlength="64"
+                required
+              >
+            </label>
+          </div>
+
+          <div class="form-grid-two">
+            <label class="field">
+              <span class="field-label">Желаемая дата заезда *</span>
+              <input type="date" id="inputVisitDate" name="visitDate" required>
+            </label>
+
+            <div class="field">
+              <span class="field-label">Фото авто или скола (по желанию)</span>
+              <label class="photo-upload-box" for="inputCarPhoto" id="photoUploadLabel">
+                <input type="file" id="inputCarPhoto" accept="image/*" hidden>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h2l1.1-1.3h2.8l1.1 1.3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8Z" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="10" cy="10.5" r="2.7" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <span id="photoUploadText">Прикрепить фото кузова</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="photo-preview-bar" id="photoPreviewBar" hidden>
+            <img id="photoPreviewImg" src="" alt="Превью фото автомобиля">
+            <div class="photo-preview-meta">
+              <strong id="photoPreviewName">photo.jpg</strong>
+              <span>Отмечено в заявке для мастера</span>
+            </div>
+            <button type="button" class="btn-photo-remove" id="btnRemovePhoto" aria-label="Удалить фото">Удалить</button>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Комментарий мастеру (по желанию)</span>
+            <input
+              type="text"
+              id="inputComment"
+              name="comment"
+              placeholder="Например: новый авто из салона, интересует оклейка с подворотом"
+              maxlength="160"
+            >
+          </label>
+
+          <div class="consent-row">
+            <label class="checkbox-wrap">
+              <input type="checkbox" id="inputConsent152" checked required>
+              <span class="checkbox-custom" aria-hidden="true"></span>
+              <span class="consent-text">
+                Согласен на обработку персональных данных по 152-ФЗ и ознакомлен с
+                <button type="button" class="inline-link-btn" id="btnOpenPolicyModal">Политикой обработки персональных данных</button>
+              </span>
+            </label>
+          </div>
+
+          <div class="form-error-msg" id="bookingFormError" role="alert" hidden></div>
+
+          <button type="submit" class="btn-primary-submit" id="btnSubmitBooking">
+            <span class="submit-left-wrap">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16.9 3.8 2.8 9.3c-.7.3-.7 1.2.1 1.4l3.5 1.1 1.4 4.3c.2.6 1 .7 1.4.2l2-2.1 3.7 2.7c.6.4 1.4.1 1.5-.6l2-11.5c.2-.7-.5-1.3-1.5-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>Записаться в Telegram</span>
+            </span>
+            <strong id="btnSubmitPriceTag">75 000 ₽</strong>
+          </button>
+
+          <div class="booking-direct-contacts">
+            <span>Или позвоните напрямую:</span>
+            <a href="tel:+79222232337">+7 (922) 223-23-37</a>
+            <span>· Ежедневно 10:00–22:00</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Мобильная нижняя плавающая плашка мгновенного расчёта (390×844) -->
+  <div class="mobile-sticky-bar" id="mobileStickyBar">
+    <div class="mobile-sticky-price">
+      <div class="mobile-sticky-top">
+        <strong class="mobile-sticky-total" id="mobileStickyTotal">75 000 ₽</strong>
+        <span class="mobile-sticky-bonus-chip" id="mobileStickyBonusChip" hidden>+ Бонус</span>
+      </div>
+      <span class="mobile-sticky-meta" id="mobileStickyMeta">5 дет. · Седан · 1–2 дня</span>
+    </div>
+
+    <div class="mobile-sticky-actions">
+      <button type="button" class="mobile-polish-mini" id="btnMobilePolishQuick" title="Бонус студии за полировку капота">
+        Бонус
+      </button>
+      <button type="button" class="mobile-book-btn" id="btnMobileScrollBook">
+        Записаться
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Интерактив «Отполируйте капот пальцем за бонус LMEKB» -->
+  <div class="modal-backdrop" id="polishModal" hidden aria-modal="true" role="dialog" aria-labelledby="polishModalHeading">
+    <div class="modal-sheet polish-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Бонус к записи в LMEKB Detailing</span>
+          <h3 class="modal-title" id="polishModalHeading">Располируйте матовый лак до зеркала</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePolishModal" aria-label="Закрыть окно">✕</button>
+      </div>
+
+      <p class="polish-modal-hint" id="polishModalHint">
+        Проведите пальцем или зажатой мышкой по капоту. Полировальный круг уберёт паутинку рисок и добавит к вашей записи бесплатную оклейку зон под ручками и защиту экрана мультимедиа.
+      </p>
+
+      <div class="polish-progress-card">
+        <div class="polish-progress-head">
+          <span>Зеркальный глянец капота</span>
+          <strong id="polishPercentText">0%</strong>
+        </div>
+        <div class="polish-progress-track">
+          <div class="polish-progress-fill" id="polishProgressFill"></div>
+        </div>
+        <div class="polish-reward-status" id="polishRewardStatus">
+          Доведите блеск до 100%, чтобы закрепить подарок студии в смете
+        </div>
+      </div>
+
+      <div class="polish-canvas-stage">
+        <canvas id="polishHoodCanvas" width="680" height="480"></canvas>
+      </div>
+
+      <div class="polish-modal-footer">
+        <button type="button" class="btn-secondary" id="btnResetPolish">Сбросить слой</button>
+        <button type="button" class="btn-primary-action" id="btnApplyPolishClose">Вернуться к смете</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Политика обработки персональных данных (152-ФЗ) -->
+  <div class="modal-backdrop" id="policyModal" hidden aria-modal="true" role="dialog" aria-labelledby="policyModalHeading">
+    <div class="modal-sheet policy-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Федеральный закон № 152-ФЗ</span>
+          <h3 class="modal-title" id="policyModalHeading">Политика обработки персональных данных</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePolicyModal" aria-label="Закрыть политику">✕</button>
+      </div>
+
+      <div class="policy-body" id="policyLegalContent"></div>
+
+      <div class="modal-footer-right">
+        <button type="button" class="btn-primary-action" id="btnAcceptPolicy">Понятно, принять согласие</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Опциональный кабинет настроек (доступен только при ?admin=1) -->
+  <div class="modal-backdrop" id="pinModal" hidden aria-modal="true" role="dialog" aria-labelledby="pinModalHeading">
+    <div class="modal-sheet pin-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Настройки студии</span>
+          <h3 class="modal-title" id="pinModalHeading">Вход в панель тарифов</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePinModal" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="pinForm" class="pin-form">
+        <label class="field">
+          <span class="field-label">ПИН-код (по умолчанию: 0000)</span>
+          <input type="password" id="inputOwnerPin" inputmode="numeric" maxlength="8" placeholder="0000" value="0000">
+        </label>
+        <div class="form-error-msg" id="pinErrorMsg" hidden>Неверный ПИН-код.</div>
+        <div class="pin-actions">
+          <button type="submit" class="btn-primary-action">Открыть панель</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <section class="owner-cabinet" id="ownerCabinetView" hidden aria-label="Настройки тарифов студии">
+    <div class="cabinet-header">
+      <div class="cabinet-title-wrap">
+        <span class="cabinet-pill-tag">LMEKB Detailing · Настройка тарифов</span>
+        <h1 class="cabinet-heading">Управление заявками и прайсом калькулятора</h1>
+      </div>
+      <div class="cabinet-top-buttons">
+        <button type="button" class="btn-secondary" id="btnExportConfig">Скачать config.js</button>
+        <button type="button" class="btn-secondary is-subtle" id="btnResetConfig">Сбросить к прайсу LMEKB</button>
+        <button type="button" class="btn-primary-action" id="btnCloseCabinet">Вернуться к 3D-сцене</button>
+      </div>
+    </div>
+
+    <div class="cabinet-stats-strip" id="cabinetStatsStrip"></div>
+
+    <div class="cabinet-grid">
+      <div class="cabinet-col-orders">
+        <div class="panel-block">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Последние расчёты клиентов</h2>
+              <p class="panel-sub">Локальный журнал заявок на этом устройстве</p>
+            </div>
+          </div>
+          <div class="orders-list" id="ownerOrdersContainer"></div>
+        </div>
+      </div>
+
+      <div class="cabinet-col-settings">
+        <div class="panel-block">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Контакты студии</h2>
+              <p class="panel-sub">Мгновенно обновляют шапку и ссылки записи</p>
+            </div>
+          </div>
+          <div class="settings-form-grid">
+            <label class="field">
+              <span class="field-label">Название студии</span>
+              <input type="text" id="cfgStudioName">
+            </label>
+            <label class="field">
+              <span class="field-label">Телефон</span>
+              <input type="text" id="cfgStudioPhone">
+            </label>
+            <label class="field field-full">
+              <span class="field-label">Адрес бокса</span>
+              <input type="text" id="cfgStudioAddress">
+            </label>
+            <label class="field">
+              <span class="field-label">Telegram для заявок</span>
+              <input type="text" id="cfgStudioTelegram">
+            </label>
+            <label class="field">
+              <span class="field-label">ПИН-код панели</span>
+              <input type="text" id="cfgOwnerPin" maxlength="8">
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Коэффициенты кузовов и базовые цены</h2>
+              <p class="panel-sub">Все суммы пересчитываются на лету</p>
+            </div>
+          </div>
+          <div class="settings-subhead">Коэффициенты классов авто</div>
+          <div class="settings-tri-grid" id="cfgClassesContainer"></div>
+
+          <div class="settings-subhead">Пакетные услуги (₽)</div>
+          <div class="settings-two-grid" id="cfgServicesContainer"></div>
+
+          <div class="settings-subhead">Зоны кузова: Глянец (₽)</div>
+          <div class="settings-zones-grid" id="cfgZonesContainer"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Всплывающее уведомление -->
+  <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#141316"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" stroke="#FBC02D" stroke-opacity="0.32" stroke-width="8"/>
+  <!-- Силуэт кузова и зеркал в стиле LMEKB -->
+  <path d="M92 224 L136 146 C146 128 164 118 186 118 H326 C348 118 366 128 376 146 L420 224" stroke="#F5F7FA" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M66 206 H98 M414 206 H446" stroke="#FBC02D" stroke-width="18" stroke-linecap="round"/>
+  <path d="M68 258 C88 232 128 222 172 222 H340 C384 222 424 232 444 258" stroke="#F5F7FA" stroke-opacity="0.85" stroke-width="14" stroke-linecap="round"/>
+  <!-- Монограмма LM -->
+  <path d="M126 266 V374 H216 V340 H166 V266 H126Z" fill="#FBC02D"/>
+  <path d="M236 374 V266 H276 L312 324 L348 266 H388 V374 H350 V320 L318 368 H306 L274 320 V374 H236Z" fill="#FBC02D"/>
+  <rect x="136" y="400" width="240" height="8" rx="4" fill="#F5F7FA" fill-opacity="0.28"/>
+</svg>
