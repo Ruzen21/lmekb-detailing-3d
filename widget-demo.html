@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Демо виджета 3D-расчёта для сайта lmekb.ru</title>
+  <title>Пример виджета 3D-расчёта на сайте lmekb.ru</title>
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,19 +18,19 @@
       font-family: 'Golos Text', system-ui, -apple-system, sans-serif;
       background: #f6faff;
       color: #071331;
-      line-height: 1.45;
-      padding-bottom: 90px;
+      line-height: 1.48;
+      padding-bottom: 96px;
     }
     .hero-shell {
       background:
         radial-gradient(circle at 75% 38%, rgba(251, 192, 45, 0.16), transparent 44%),
         linear-gradient(135deg, #000000 0%, #141316 62%, #1d1e25 100%);
       color: #ffffff;
-      border-radius: 0 0 48px 48px;
-      padding: 22px 20px 56px;
+      border-radius: 0 0 40px 40px;
+      padding: 22px 20px 52px;
     }
     .container {
-      max-width: 1160px;
+      max-width: 1120px;
       margin: 0 auto;
     }
     .site-nav {
@@ -39,7 +39,7 @@
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 48px;
+      margin-bottom: 44px;
     }
     .site-logo {
       display: inline-flex;
@@ -99,12 +99,6 @@
       border-radius: 50%;
       background: #fbc02d;
     }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 28px;
-      align-items: center;
-    }
     .demo-kicker {
       display: inline-block;
       padding: 5px 12px;
@@ -121,7 +115,7 @@
       font-family: 'Manrope', sans-serif;
       font-size: clamp(28px, 4.4vw, 50px);
       font-weight: 700;
-      line-height: 1.06;
+      line-height: 1.08;
       letter-spacing: -0.02em;
     }
     h1 .gold {
@@ -129,9 +123,9 @@
     }
     .hero-lead {
       margin: 0 0 28px;
-      font-size: 18px;
+      font-size: 17.5px;
       color: rgba(255, 255, 255, 0.82);
-      max-width: 540px;
+      max-width: 560px;
     }
     .hero-cta-row {
       display: flex;
@@ -143,13 +137,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 58px;
+      height: 56px;
       padding: 0 34px;
       border-radius: 50px;
       border: 0;
       background: #fbc02d;
       color: #141316;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -163,7 +157,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 58px;
+      height: 56px;
       padding: 0 24px;
       border-radius: 50px;
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -176,61 +170,58 @@
     .btn-standalone-link:hover {
       border-color: #fbc02d;
     }
-    .install-section {
-      padding: 40px 20px 24px;
+    .modes-section {
+      padding: 36px 20px 16px;
     }
-    .install-section h2 {
-      margin: 0 0 8px;
+    .modes-section h2 {
+      margin: 0 0 18px;
       font-family: 'Manrope', sans-serif;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
       color: #071331;
-    }
-    .install-sub {
-      margin: 0 0 22px;
-      color: #5f6b7e;
-      font-size: 15.5px;
     }
     .cards-two {
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
     }
-    .code-card {
-      background: #e3eaf2;
-      border-radius: 26px;
+    .mode-card {
+      background: #ffffff;
+      border: 1px solid #dde6f1;
+      border-radius: 22px;
       padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(7, 19, 49, 0.04);
     }
-    .code-card h3 {
+    .mode-badge {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff6d6;
+      color: #8a6200;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mode-card h3 {
       margin: 0;
       font-family: 'Manrope', sans-serif;
       font-size: 18px;
       font-weight: 800;
       color: #071331;
     }
-    .code-card p {
+    .mode-card p {
       margin: 0;
-      font-size: 14px;
-      color: #4a5668;
+      font-size: 14.5px;
+      color: #465367;
     }
-    pre {
-      margin: 0;
-      padding: 14px;
-      border-radius: 14px;
-      background: #141316;
-      color: #f5f7fa;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 12.5px;
-      line-height: 1.5;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-    .btn-copy {
+    .mode-try-btn {
       align-self: flex-start;
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       height: 40px;
       padding: 0 18px;
       border-radius: 999px;
@@ -238,16 +229,28 @@
       background: #141316;
       color: #fbc02d;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
+      text-decoration: none;
       cursor: pointer;
     }
-    .btn-copy:hover {
-      background: #232229;
+    .mode-try-btn:hover {
+      background: #23222a;
     }
-    @media (min-width: 860px) {
+    .summary-strip {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: #e9f0f8;
+      color: #203049;
+      font-size: 14.5px;
+    }
+    .summary-strip strong {
+      color: #071331;
+    }
+    @media (min-width: 820px) {
       .hero-shell {
-        padding: 28px 32px 72px;
-        border-radius: 0 0 64px 64px;
+        padding: 28px 32px 64px;
+        border-radius: 0 0 56px 56px;
       }
       .cards-two {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -270,7 +273,7 @@
           </span>
           <span class="site-logo-text">
             <strong>LMEKB Detailing</strong>
-            <span>Превью виджета на сайте lmekb.ru</span>
+            <span>Пример работы виджета на lmekb.ru</span>
           </span>
         </a>
 
@@ -281,64 +284,54 @@
         </div>
       </div>
 
-      <div class="hero-grid">
-        <div>
-          <span class="demo-kicker">Живой пример работы модального виджета</span>
-          <h1>
-            <span class="gold">Оклейка полиуретановой</span><br>
-            защитной плёнкой<br>
-            в Екатеринбурге
-          </h1>
-          <p class="hero-lead">
-            Нажмите кнопку «Рассчитать цену» ниже или плавающую кнопку в правом нижнем углу: 3D-калькулятор откроется прямо поверх сайта без перехода на другую страницу.
-          </p>
-          <div class="hero-cta-row">
-            <a class="btn-tilda-cta" href="#calc3d">Рассчитать цену</a>
-            <a class="btn-standalone-link" href="./index.html">Открыть полную страницу 3D</a>
-          </div>
+      <div>
+        <span class="demo-kicker">Пример 3D-виджета для вашего сайта</span>
+        <h1>
+          <span class="gold">Оклейка полиуретановой</span><br>
+          защитной плёнкой<br>
+          в Екатеринбурге
+        </h1>
+        <p class="hero-lead">
+          Нажмите на кнопку «Рассчитать цену» ниже или на плавающую кнопку в правом нижнем углу. 3D-калькулятор откроется прямо поверх сайта без перехода на другую страницу.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn-tilda-cta" href="#calc3d">Рассчитать цену</a>
+          <a class="btn-standalone-link" href="./index.html">Открыть отдельной страницей</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="install-section">
+  <section class="modes-section">
     <div class="container">
-      <h2>Встраивание на сайт lmekb.ru (Tilda) за 1 минуту</h2>
-      <p class="install-sub">
-        Добавьте блок «Другое → T123 HTML-код» в подвал сайта на Тильде и вставьте один из двух вариантов скрипта.
-      </p>
+      <h2>Как клиент будет открывать расчёт на lmekb.ru</h2>
 
       <div class="cards-two">
-        <div class="code-card">
-          <h3>Вариант 1. Плавающая кнопка + открытие по ссылке #calc3d</h3>
-          <p>В углу сайта появляется кнопка «3D-расчёт цены», а любая кнопка со ссылкой <code>#calc3d</code> открывает окно калькулятора.</p>
-          <pre id="codeSnippet1">&lt;script src="https://ruzen21.github.io/lmekb-detailing-3d/widget.js" defer&gt;&lt;/script&gt;</pre>
-          <button type="button" class="btn-copy" data-copy-target="codeSnippet1">Скопировать код</button>
+        <div class="mode-card">
+          <span class="mode-badge">Вариант 1</span>
+          <h3>По кнопке «Рассчитать цену» на сайте</h3>
+          <p>
+            Вместо обычной формы с просьбой оставить номер клиент сразу попадает в 3D-расчёт. Выбирает детали кузова, услуги и видит готовую сумму.
+          </p>
+          <a class="mode-try-btn" href="#calc3d">Проверить открытие</a>
         </div>
 
-        <div class="code-card">
-          <h3>Вариант 2. Открытие по всем кнопкам «Рассчитать цену»</h3>
-          <p>Автоматически открывает 3D-калькулятор при клике на существующие кнопки «Рассчитать цену» на странице.</p>
-          <pre id="codeSnippet2">&lt;script src="https://ruzen21.github.io/lmekb-detailing-3d/widget.js" data-hijack-cta="true" defer&gt;&lt;/script&gt;</pre>
-          <button type="button" class="btn-copy" data-copy-target="codeSnippet2">Скопировать код</button>
+        <div class="mode-card">
+          <span class="mode-badge">Вариант 2</span>
+          <h3>По плавающей кнопке в углу экрана</h3>
+          <p>
+            Аккуратная кнопка «3D-расчёт цены» (сейчас видна в правом нижнем углу) остаётся под рукой при прокрутке на телефоне и компьютере.
+          </p>
+          <a class="mode-try-btn" href="#calc3d">Открыть 3D-расчёт</a>
         </div>
+      </div>
+
+      <div class="summary-strip">
+        <strong>Итог по установке:</strong> можно оставить оба варианта сразу или выбрать один. Дизайн lmekb.ru не меняется, сайт не тормозит, а готовая заявка со сметой уходит сразу к вам в Telegram.
       </div>
     </div>
   </section>
 
-  <script>
-    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var el = document.getElementById(btn.getAttribute('data-copy-target'));
-        if (!el) return;
-        navigator.clipboard.writeText(el.textContent).then(function () {
-          var prev = btn.textContent;
-          btn.textContent = 'Скопировано ✓';
-          setTimeout(function () { btn.textContent = prev; }, 2000);
-        });
-      });
-    });
-  </script>
   <script src="./widget.js" defer></script>
 </body>
 </html>
