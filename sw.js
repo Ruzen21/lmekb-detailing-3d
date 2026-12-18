@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lmekb-detailing-3d-v1';
+const CACHE_NAME = 'lmekb-detailing-3d-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -40,18 +40,34 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkRes) => {
+  const isHeavyImmutable = /\.(glb|wasm)$/i.test(url.pathname) || url.pathname.includes('/vendor/');
+
+  if (isHeavyImmutable) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((networkRes) => {
           if (networkRes && networkRes.status === 200) {
             const copy = networkRes.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return networkRes;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-first для HTML, CSS и JS, чтобы обновления прайса и шейдеров прилетали клиенту сразу
+  event.respondWith(
+    fetch(event.request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkRes;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

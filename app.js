@@ -2,9 +2,9 @@ import { DEFAULT_CONFIG } from './config.js';
 import { DetailingCarScene } from './car3d.js';
 
 const STORAGE_KEYS = {
-  CONFIG: 'lmekb_detailing_config_v1',
-  BOOKINGS: 'lmekb_detailing_bookings_v1',
-  MY_BOOKING_ID: 'lmekb_detailing_my_booking_v1',
+  CONFIG: 'lmekb_detailing_config_v2',
+  BOOKINGS: 'lmekb_detailing_bookings_v2',
+  MY_BOOKING_ID: 'lmekb_detailing_my_booking_v2',
   POLISH_UNLOCKED: 'lmekb_detailing_bonus_won_v1'
 };
 
@@ -624,7 +624,7 @@ function calculateEstimate() {
 
   const fullBodyIds = cfg.zones.filter((z) => z.fullBodyZone).map((z) => z.id);
   const selectedFullBodyCount = fullBodyIds.filter((id) => state.selectedZones.has(id)).length;
-  const isFullBodyPpf = ppfSelected && selectedFullBodyCount >= 7;
+  const isFullBodyPpf = ppfSelected && selectedFullBodyCount >= Math.max(7, fullBodyIds.length - 1);
 
   const durationText = formatStudioDuration(totalHours, isFullBodyPpf);
   const finalTotal = Math.max(0, subtotal);
@@ -908,9 +908,9 @@ function renderZoneControls() {
   if (count === 0) {
     counterEl.textContent = 'Нажмите на детали 3D-машины или выберите пакет сверху';
   } else if (isRiskExact) {
-    counterEl.textContent = 'Выбрано 5 деталей: комплекс «Зоны риска»';
+    counterEl.textContent = 'Выбрано 5 деталей фронтальной части: «Зоны риска»';
   } else if (isFullExact) {
-    counterEl.textContent = 'Выбраны все 8 кузовных зон: полная оклейка кузова';
+    counterEl.textContent = `Выбраны все ${fullPreset.zones.length} кузовных зон: полная оклейка кузова`;
   } else {
     counterEl.textContent = `Выбрано деталей для расчёта: ${count}`;
   }
@@ -1510,7 +1510,7 @@ function setupBookingForm() {
 
     const nextNum = 1043 + state.bookings.length;
     const zoneList = est.ppfSelected
-      ? (est.isFullBodyPpf ? ['Весь кузов (8 зон)'] : est.activeZones.map((z) => z.name))
+      ? (est.isFullBodyPpf ? [`Весь кузов (${est.activeZones.length} зон)`] : est.activeZones.map((z) => z.name))
       : [];
 
     const newBooking = {

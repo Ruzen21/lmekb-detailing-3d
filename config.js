@@ -195,12 +195,13 @@ export const DEFAULT_CONFIG = {
   zones: [
     { id: 'hood', name: 'Капот', basePrice: 21000, mattePrice: 23000, hours: 3.0, riskZone: true, fullBodyZone: true, exterior: true },
     { id: 'front_bumper', name: 'Передний бампер', basePrice: 22000, mattePrice: 24000, hours: 3.5, riskZone: true, fullBodyZone: true, exterior: true },
-    { id: 'fenders', name: 'Крылья', basePrice: 20000, mattePrice: 22000, hours: 3.0, riskZone: true, fullBodyZone: true, exterior: true },
+    { id: 'fenders', name: 'Передние крылья', basePrice: 20000, mattePrice: 22000, hours: 3.0, riskZone: true, fullBodyZone: true, exterior: true },
     { id: 'headlights', name: 'Фары', basePrice: 7000, mattePrice: 7000, hours: 1.0, riskZone: true, fullBodyZone: true, exterior: true },
     { id: 'mirrors', name: 'Зеркала', basePrice: 5000, mattePrice: 6000, hours: 1.0, riskZone: true, fullBodyZone: true, exterior: true },
-    { id: 'doors', name: 'Двери и пороги', basePrice: 58000, mattePrice: 63000, hours: 16.0, riskZone: false, fullBodyZone: true, exterior: true },
-    { id: 'roof', name: 'Крыша и стойки', basePrice: 32000, mattePrice: 34000, hours: 8.5, riskZone: false, fullBodyZone: true, exterior: true },
-    { id: 'rear_bumper', name: 'Задняя часть и багажник', basePrice: 33000, mattePrice: 36000, hours: 9.0, riskZone: false, fullBodyZone: true, exterior: true },
+    { id: 'doors', name: 'Двери и пороги', basePrice: 48000, mattePrice: 52000, hours: 13.0, riskZone: false, fullBodyZone: true, exterior: true },
+    { id: 'rear_fenders', name: 'Задние крылья', basePrice: 28000, mattePrice: 30000, hours: 7.0, riskZone: false, fullBodyZone: true, exterior: true },
+    { id: 'roof', name: 'Крыша и стойки', basePrice: 25000, mattePrice: 27000, hours: 7.0, riskZone: false, fullBodyZone: true, exterior: true },
+    { id: 'rear_bumper', name: 'Задний бампер и багажник', basePrice: 22000, mattePrice: 24000, hours: 6.5, riskZone: false, fullBodyZone: true, exterior: true },
     {
       id: 'wheels',
       name: 'Диски',
@@ -242,7 +243,7 @@ export const DEFAULT_CONFIG = {
     {
       id: 'full_body',
       name: 'Весь кузов',
-      zones: ['hood', 'front_bumper', 'fenders', 'headlights', 'mirrors', 'doors', 'roof', 'rear_bumper']
+      zones: ['hood', 'front_bumper', 'fenders', 'headlights', 'mirrors', 'doors', 'rear_fenders', 'roof', 'rear_bumper']
     },
     {
       id: 'clear',
@@ -267,7 +268,7 @@ export const DEFAULT_CONFIG = {
       carClassId: 'crossover',
       carClassName: 'Кроссовер',
       serviceNames: ['Полиуретан PPF (глянец)'],
-      zoneNames: ['Капот', 'Передний бампер', 'Крылья', 'Фары', 'Зеркала'],
+      zoneNames: ['Капот', 'Передний бампер', 'Передние крылья', 'Фары', 'Зеркала'],
       bonusApplied: true,
       totalPrice: 75000,
       durationText: '1–2 дня',
@@ -284,7 +285,7 @@ export const DEFAULT_CONFIG = {
       carClassId: 'suv',
       carClassName: 'Внедорожник',
       serviceNames: ['Полиуретан PPF (мат)', 'Бронь лобового'],
-      zoneNames: ['Весь кузов (8 зон)'],
+      zoneNames: ['Весь кузов (9 зон)'],
       bonusApplied: true,
       totalPrice: 278300,
       durationText: '5–7 дней',

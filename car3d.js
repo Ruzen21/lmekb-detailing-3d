@@ -26,7 +26,8 @@ const ZONE_INDEX = {
   roof: 6,
   rear_bumper: 7,
   wheels: 8,
-  interior: 9
+  interior: 9,
+  rear_fenders: 10
 };
 
 const INDEX_TO_ZONE = [
@@ -39,7 +40,8 @@ const INDEX_TO_ZONE = [
   'roof',
   'rear_bumper',
   'wheels',
-  'interior'
+  'interior',
+  'rear_fenders'
 ];
 
 function clamp(v, min, max) {
@@ -97,7 +99,7 @@ const CAR_MODEL_PROFILES = {
       hoodNyMin: 0.22,
       // Двери (передний шов вертикальный, задний с изгибом к порогу)
       doorXMin: 0.52,
-      doorYMin: 0.18,
+      doorYMin: 0.05,
       doorYMax: 0.87,
       doorZFront: 0.78,
       doorZRearTop: -0.52,
@@ -106,7 +108,13 @@ const CAR_MODEL_PROFILES = {
       // Задний бампер
       rearCenterZ: -1.78,
       rearSideZ: -1.46,
-      rearTopY: 0.62
+      rearTopY: 0.62,
+      // Разделение: передние стойки/дуги крыши и передние vs задние крылья
+      pillarYMin: 0.875,
+      pillarZMin: -0.48,
+      pillarZMax: 0.96,
+      fenderZMin: 0.78,
+      fenderYMax: 0.885
     }
   },
 
@@ -155,7 +163,13 @@ const CAR_MODEL_PROFILES = {
 
       rearCenterZ: -2.02,
       rearSideZ: -1.68,
-      rearTopY: 0.86
+      rearTopY: 0.86,
+
+      pillarYMin: 1.10,
+      pillarZMin: -1.66,
+      pillarZMax: 0.98,
+      fenderZMin: 0.86,
+      fenderYMax: 1.10
     }
   },
 
@@ -204,7 +218,13 @@ const CAR_MODEL_PROFILES = {
 
       rearCenterZ: -2.04,
       rearSideZ: -1.80,
-      rearTopY: 0.68
+      rearTopY: 0.68,
+
+      pillarYMin: 1.18,
+      pillarZMin: -1.96,
+      pillarZMax: 0.88,
+      fenderZMin: 0.75,
+      fenderYMax: 1.18
     }
   }
 };
@@ -265,8 +285,18 @@ function classifyBodyPoint(profile, p, n, forcedZoneIdx = -1) {
     return ZONE_INDEX.doors;
   }
 
-  // 8. Всё остальное окрашенное железо: передние и задние крылья
-  return ZONE_INDEX.fenders;
+  // 8. Передние стойки лобового стекла и верхние дуги крыши -> Крыша и стойки
+  if (y > zc.pillarYMin && z >= zc.pillarZMin && z <= zc.pillarZMax) {
+    return ZONE_INDEX.roof;
+  }
+
+  // 9. Передние крылья (строго фронтальная часть до переднего шва двери, входит в «Зоны риска»)
+  if (z >= zc.fenderZMin && y <= zc.fenderYMax) {
+    return ZONE_INDEX.fenders;
+  }
+
+  // 10. Задние крылья и задняя кузовная часть (не входят в «Зоны риска»)
+  return ZONE_INDEX.rear_fenders;
 }
 
 /**
@@ -414,7 +444,7 @@ function createPodiumTexture() {
  */
 function attachCarZoneShader(material, profile, sharedUniforms) {
   const zc = profile.zones;
-  material.customProgramCacheKey = () => `lmekb-ppf-zone-v2-${profile.id}`;
+  material.customProgramCacheKey = () => `lmekb-ppf-zone-v3-${profile.id}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uZoneState = sharedUniforms.uZoneState;
     shader.uniforms.uInteriorCut = sharedUniforms.uInteriorCut;
@@ -446,6 +476,10 @@ function attachCarZoneShader(material, profile, sharedUniforms) {
     shader.uniforms.uRearBounds = {
       value: new THREE.Vector3(zc.rearCenterZ, zc.rearSideZ, zc.rearTopY)
     };
+    shader.uniforms.uPillarFenderBounds = {
+      value: new THREE.Vector4(zc.pillarYMin, zc.pillarZMin, zc.pillarZMax, zc.fenderZMin)
+    };
+    shader.uniforms.uFenderYMax = { value: zc.fenderYMax };
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -470,7 +504,7 @@ function attachCarZoneShader(material, profile, sharedUniforms) {
       .replace(
         '#include <common>',
         `#include <common>
-        uniform float uZoneState[10];
+        uniform float uZoneState[11];
         uniform float uInteriorCut;
         uniform float uTime;
         uniform float uMatteFinish;
@@ -483,6 +517,8 @@ function attachCarZoneShader(material, profile, sharedUniforms) {
         uniform vec4 uDoorBoundsA;
         uniform vec3 uDoorBoundsB;
         uniform vec3 uRearBounds;
+        uniform vec4 uPillarFenderBounds;
+        uniform float uFenderYMax;
         varying vec3 vCarPos;
         varying vec3 vCarNorm;
         varying float vZoneOverride;
@@ -527,8 +563,16 @@ function attachCarZoneShader(material, profile, sharedUniforms) {
           if (ax > uDoorBoundsA.x && y >= uDoorBoundsA.y && y <= uDoorBoundsA.z && z <= uDoorBoundsA.w && z >= rearDoorLimit) {
             return 5;
           }
-          // 8. Fenders
-          return 2;
+          // 8. A-pillars & roof rails -> Roof & pillars
+          if (y > uPillarFenderBounds.x && z >= uPillarFenderBounds.y && z <= uPillarFenderBounds.z) {
+            return 6;
+          }
+          // 9. Front fenders only (included in Risk Zones)
+          if (z >= uPillarFenderBounds.w && y <= uFenderYMax) {
+            return 2;
+          }
+          // 10. Rear fenders / quarter panels (not included in Risk Zones)
+          return 10;
         }
 
         float granReadZoneState(int zi) {
@@ -541,7 +585,8 @@ function attachCarZoneShader(material, profile, sharedUniforms) {
           if (zi == 6) return uZoneState[6];
           if (zi == 7) return uZoneState[7];
           if (zi == 8) return uZoneState[8];
-          return uZoneState[9];
+          if (zi == 9) return uZoneState[9];
+          return uZoneState[10];
         }`
       )
       .replace(
@@ -965,7 +1010,7 @@ export class DetailingCarScene {
 
     // Общие uniform-переменные для попиксельного PPF-шейдера данной модели
     const shaderUniforms = {
-      uZoneState: { value: new Float32Array(10) },
+      uZoneState: { value: new Float32Array(11) },
       uInteriorCut: { value: 0.0 },
       uTime: { value: 0.0 },
       uMatteFinish: { value: this.ppfFinish === 'matte' ? 1.0 : 0.0 }
@@ -1409,7 +1454,7 @@ export class DetailingCarScene {
 
     // 1. Обновляем uniform-массив состояния зон для попиксельного PPF-шейдера кузова
     const arr = this.activeModel.shaderUniforms.uZoneState.value;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < INDEX_TO_ZONE.length; i++) {
       const zId = INDEX_TO_ZONE[i];
       const isSel = this.selectedZones.has(zId);
       const isHov = this.hoveredZone === zId;
