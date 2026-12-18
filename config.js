@@ -86,6 +86,7 @@ export const DEFAULT_CONFIG = {
       name: 'Глянцевый полиуретан',
       shortLabel: 'Глянец',
       caption: 'Прозрачный глянец, глубокий блеск',
+      onlyFullBody: false,
       riskBasePrice: 75000,
       fullBodyBasePrice: 198000
     },
@@ -93,8 +94,8 @@ export const DEFAULT_CONFIG = {
       id: 'matte',
       name: 'Матовый полиуретан',
       shortLabel: 'Мат (сатин)',
-      caption: 'Фактура матового сатина по родному цвету',
-      riskBasePrice: 82000,
+      caption: 'Оклеивается только весь кузов целиком',
+      onlyFullBody: true,
       fullBodyBasePrice: 215000
     }
   ],

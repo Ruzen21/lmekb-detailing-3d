@@ -2,7 +2,7 @@ import { DEFAULT_CONFIG } from './config.js';
 import { DetailingCarScene } from './car3d.js';
 
 const STORAGE_KEYS = {
-  CONFIG: 'lmekb_detailing_config_v2',
+  CONFIG: 'lmekb_detailing_config_v3',
   BOOKINGS: 'lmekb_detailing_bookings_v2',
   MY_BOOKING_ID: 'lmekb_detailing_my_booking_v2',
   POLISH_UNLOCKED: 'lmekb_detailing_bonus_won_v1'
@@ -572,10 +572,34 @@ function calculateEstimate() {
     shortLabel: 'Глянец'
   };
 
-  // 1. Зональная оклейка полиуретаном PPF (глянец или матовый сатин)
-  if (ppfSelected && activeZones.length > 0) {
+  // 1. Зональная / полная оклейка полиуретаном PPF (глянец — по зонам, мат — только весь кузов)
+  if (ppfSelected && state.ppfFinish === 'matte') {
+    const matteBase = Number(finishObj.fullBodyBasePrice || 215000);
+    const matteFullPrice = roundTo50(matteBase * carClass.priceMultiplier);
+    lines.push({
+      name: 'Полная оклейка кузова в матовый полиуретан',
+      price: matteFullPrice
+    });
+    subtotal += matteFullPrice;
+    totalHours += 42.0 * carClass.timeMultiplier;
+
+    // Некузовные и дополнительные детали (диски, глянец салона, свои доп. детали)
+    for (const zone of activeZones) {
+      if (zone.fullBodyZone) continue;
+      if (zone.isFreeText) {
+        lines.push({ name: `${zone.name} (доп. деталь)`, price: 0, priceText: 'По осмотру' });
+        hasCustomEstimateNote = true;
+        continue;
+      }
+      const extraPrice = roundTo50((zone.basePrice || 0) * carClass.priceMultiplier);
+      if (extraPrice > 0) {
+        lines.push({ name: zone.specialLineName || zone.name, price: extraPrice });
+        subtotal += extraPrice;
+        totalHours += (zone.hours || 1.5) * carClass.timeMultiplier;
+      }
+    }
+  } else if (ppfSelected && activeZones.length > 0) {
     const addFinishSuffix = packageServices.length > 0;
-    const finishShort = state.ppfFinish === 'matte' ? 'матовый PPF' : 'глянцевый PPF';
 
     for (const zone of activeZones) {
       if (zone.isFreeText) {
@@ -584,17 +608,13 @@ function calculateEstimate() {
         continue;
       }
 
-      const rawBase = state.ppfFinish === 'matte'
-        ? (typeof zone.mattePrice === 'number' ? zone.mattePrice : zone.basePrice)
-        : zone.basePrice;
-
-      const zonePrice = roundTo50(rawBase * carClass.priceMultiplier);
+      const zonePrice = roundTo50(zone.basePrice * carClass.priceMultiplier);
       const zoneHrs = (zone.hours || 1.5) * carClass.timeMultiplier;
 
       if (zonePrice > 0) {
         let lineTitle = zone.specialLineName || zone.name;
         if (!zone.specialLineName && addFinishSuffix) {
-          lineTitle = `${zone.name} (${finishShort})`;
+          lineTitle = `${zone.name} (глянцевый PPF)`;
         }
         lines.push({ name: lineTitle, price: zonePrice });
         subtotal += zonePrice;
@@ -624,7 +644,9 @@ function calculateEstimate() {
 
   const fullBodyIds = cfg.zones.filter((z) => z.fullBodyZone).map((z) => z.id);
   const selectedFullBodyCount = fullBodyIds.filter((id) => state.selectedZones.has(id)).length;
-  const isFullBodyPpf = ppfSelected && selectedFullBodyCount >= Math.max(7, fullBodyIds.length - 1);
+  const isFullBodyPpf = ppfSelected && (
+    state.ppfFinish === 'matte' || selectedFullBodyCount >= Math.max(7, fullBodyIds.length - 1)
+  );
 
   const durationText = formatStudioDuration(totalHours, isFullBodyPpf);
   const finalTotal = Math.max(0, subtotal);
@@ -813,19 +835,31 @@ function renderZoneControls() {
     btn.addEventListener('click', () => {
       const pr = state.config.presets.find((p) => p.id === btn.getAttribute('data-preset-id'));
       if (!pr) return;
+
+      // Зоны риска и ручной сброс доступны для глянцевой плёнки (матом оклеивается только весь кузов)
+      if ((pr.id === 'risk' || pr.id === 'clear') && state.ppfFinish === 'matte') {
+        state.ppfFinish = 'gloss';
+        if (carScene && typeof carScene.setPpfFinish === 'function') {
+          carScene.setPpfFinish('gloss');
+        }
+        if (pr.id === 'risk') {
+          document.getElementById('stageZoneToast').textContent = 'Зоны риска выполняются в глянцевом полиуретане';
+        }
+      }
+
       state.selectedZones = new Set(pr.zones);
       if (pr.id === 'clear') {
         state.customZones = [];
       } else {
         if (!state.selectedServices.has('ppf')) {
           state.selectedServices.add('ppf');
-          renderServices();
         }
         for (const cz of state.customZones) {
           state.selectedZones.add(cz.id);
         }
       }
       if (carScene) carScene.setSelectedZones(state.selectedZones);
+      renderServices();
       renderZoneControls();
       renderEstimate();
     });
@@ -905,7 +939,9 @@ function renderZoneControls() {
   const isFullExact = fullPreset && count === fullPreset.zones.length && fullPreset.zones.every((z) => state.selectedZones.has(z));
 
   const counterEl = document.getElementById('zonesCounterText');
-  if (count === 0) {
+  if (state.selectedServices.has('ppf') && state.ppfFinish === 'matte') {
+    counterEl.textContent = 'Матовый полиуретан: оклеивается только весь кузов целиком';
+  } else if (count === 0) {
     counterEl.textContent = 'Нажмите на детали 3D-машины или выберите пакет сверху';
   } else if (isRiskExact) {
     counterEl.textContent = 'Выбрано 5 деталей фронтальной части: «Зоны риска»';
@@ -1041,6 +1077,13 @@ function toggleZone(zoneId) {
   const allZones = [...state.config.zones, ...state.customZones];
   const zoneObj = allZones.find((z) => z.id === zoneId);
 
+  if (state.selectedServices.has('ppf') && state.ppfFinish === 'matte' && zoneObj && zoneObj.fullBodyZone) {
+    const msg = 'Матовой плёнкой оклеивается только весь кузов. Для выбора отдельных зон включите «Глянец»';
+    document.getElementById('stageZoneToast').textContent = msg;
+    showToast(msg);
+    return;
+  }
+
   if (state.selectedZones.has(zoneId)) {
     state.selectedZones.delete(zoneId);
   } else {
@@ -1131,25 +1174,31 @@ function renderServices() {
 
     const finishBtnsHtml = finishes.map((fin) => {
       const isMatte = fin.id === 'matte';
-      const riskSum = riskZones.reduce(
-        (acc, z) => acc + roundTo50((isMatte ? (z.mattePrice ?? z.basePrice) : z.basePrice) * mult),
-        0
-      );
-      const fullSum = fullZones.reduce(
-        (acc, z) => acc + roundTo50((isMatte ? (z.mattePrice ?? z.basePrice) : z.basePrice) * mult),
-        0
-      );
       const activeCls = ppfSelected && state.ppfFinish === fin.id ? 'is-active' : '';
+      let pricesHtml = '';
+
+      if (isMatte || fin.onlyFullBody) {
+        const matteFull = roundTo50((fin.fullBodyBasePrice || 215000) * mult);
+        pricesHtml = `
+          Только полная оклейка<br>
+          Весь кузов <strong>${formatMoney(matteFull)}</strong>
+        `;
+      } else {
+        const riskSum = riskZones.reduce((acc, z) => acc + roundTo50(z.basePrice * mult), 0);
+        const fullSum = fullZones.reduce((acc, z) => acc + roundTo50(z.basePrice * mult), 0);
+        pricesHtml = `
+          Зоны риска <strong>${formatMoney(riskSum)}</strong><br>
+          Весь кузов <strong>${formatMoney(fullSum)}</strong>
+        `;
+      }
+
       return `
         <button type="button" class="ppf-finish-btn ${activeCls}" data-ppf-finish="${escapeHtml(fin.id)}" aria-pressed="${ppfSelected && state.ppfFinish === fin.id}">
           <div class="ppf-finish-top">
             <span class="ppf-finish-label">${escapeHtml(fin.shortLabel)}</span>
             <span class="ppf-finish-radio"></span>
           </div>
-          <span class="ppf-finish-prices">
-            Зоны риска <strong>${formatMoney(riskSum)}</strong><br>
-            Весь кузов <strong>${formatMoney(fullSum)}</strong>
-          </span>
+          <span class="ppf-finish-prices">${pricesHtml}</span>
         </button>
       `;
     }).join('');
@@ -1199,20 +1248,33 @@ function renderServices() {
         const finId = btn.getAttribute('data-ppf-finish');
         state.ppfFinish = finId === 'matte' ? 'matte' : 'gloss';
         state.selectedServices.add('ppf');
-        if (state.selectedZones.size === 0) {
+
+        if (state.ppfFinish === 'matte') {
+          // Матовым полиуретаном оклеивается только весь кузов целиком
+          const fullPr = state.config.presets.find((p) => p.id === 'full_body');
+          if (fullPr) {
+            const preservedExtras = Array.from(state.selectedZones).filter((zId) => {
+              const baseZ = state.config.zones.find((z) => z.id === zId);
+              return !baseZ || !baseZ.fullBodyZone;
+            });
+            state.selectedZones = new Set([...fullPr.zones, ...preservedExtras]);
+            if (carScene) carScene.setSelectedZones(state.selectedZones);
+          }
+        } else if (state.selectedZones.size === 0) {
           const riskPr = state.config.presets.find((p) => p.id === 'risk');
           if (riskPr) {
             state.selectedZones = new Set(riskPr.zones);
             if (carScene) carScene.setSelectedZones(state.selectedZones);
-            renderZoneControls();
           }
         }
+
         if (carScene && typeof carScene.setPpfFinish === 'function') {
           carScene.setPpfFinish(state.ppfFinish);
         }
         document.getElementById('stageZoneToast').textContent = state.ppfFinish === 'matte'
-          ? 'Выбран матовый полиуретан (сатиновый финиш кузова)'
+          ? 'Матовый полиуретан: полная оклейка всего кузова'
           : 'Выбран глянцевый полиуретан (зеркальный блеск)';
+        renderZoneControls();
         renderServices();
         renderEstimate();
       });
